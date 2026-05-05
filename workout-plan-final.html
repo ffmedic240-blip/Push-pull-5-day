@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Push Pull Split — 5 Day Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --text: #f0f0f0;
+    --muted: #666;
+    --push-color: #ff6b35;
+    --pull-color: #47c8ff;
+    --legs-color: #a855f7;
+    --core-color: #e8ff47;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 120px);
+    line-height: 0.9;
+  }
+  .header h1 span { color: var(--accent); }
+  .header-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 16px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .focus-tags { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .focus-tag {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+  .tag-chest { border-color: var(--push-color); color: var(--push-color); }
+  .tag-biceps { border-color: var(--pull-color); color: var(--pull-color); }
+  .tag-core   { border-color: var(--core-color); color: var(--core-color); }
+
+  /* TABS */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .day-tab {
+    padding: 20px 16px;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: background 0.15s;
+  }
+  .day-tab:last-child { border-right: none; }
+  .day-tab:hover { background: var(--surface); }
+  .day-tab.active { background: var(--surface); border-bottom-color: var(--accent); }
+  .day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #333;
+    line-height: 1;
+  }
+  .day-tab.active .day-num { color: var(--accent); }
+  .day-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #444;
+    margin-top: 4px;
+  }
+  .day-tab.active .day-name { color: var(--text); }
+  .day-type-badge {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 6px;
+    padding: 3px 7px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .push-badge { background: rgba(255,107,53,0.15); color: var(--push-color); }
+  .pull-badge { background: rgba(71,200,255,0.15); color: var(--pull-color); }
+  .legs-badge { background: rgba(168,85,247,0.15); color: var(--legs-color); }
+
+  /* PANELS */
+  .main-content { display: none; padding: 40px; animation: fadeIn 0.25s ease; }
+  .main-content.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 40px; }
+  .day-title-big { font-family: 'Bebas Neue', sans-serif; font-size: 72px; line-height: 0.9; }
+  .day-meta-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 8px;
+  }
+  .day-meta-focus { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: 0.1em; }
+
+  /* SECTION */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* EXERCISE GRID */
+  .exercises-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: start;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .exercise-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .push-card::before { background: var(--push-color); }
+  .pull-card::before { background: var(--pull-color); }
+  .legs-card::before { background: var(--legs-color); }
+  .core-card::before { background: var(--core-color); }
+  .exercise-card:hover { border-color: #444; transform: translateY(-2px); }
+
+  .exercise-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    grid-column: 1 / -1;
+  }
+  .exercise-sets { font-size: 12px; color: var(--text); margin-top: 2px; }
+  .exercise-note {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    grid-column: 1 / -1;
+    font-style: italic;
+    line-height: 1.6;
+  }
+  .set-pill {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 2px;
+  }
+  .push-pill { background: rgba(255,107,53,0.12); color: var(--push-color); }
+  .pull-pill { background: rgba(71,200,255,0.12); color: var(--pull-color); }
+  .legs-pill { background: rgba(168,85,247,0.12); color: var(--legs-color); }
+  .core-pill { background: rgba(232,255,71,0.12); color: var(--core-color); }
+
+  /* TIP */
+  .tip-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin-top: 8px;
+    border-radius: 2px;
+  }
+  .tip-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .tip-text { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+  /* FOOTER */
+  .overview { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+  .overview-stat { padding: 24px 32px; border-right: 1px solid var(--border); }
+  .overview-stat:last-child { border-right: none; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; }
+
+  @media (max-width: 768px) {
+    .header, .main-content { padding: 28px 20px; }
+    .day-tab { padding: 14px 10px; }
+    .day-num { font-size: 26px; }
+    .day-name { font-size: 10px; }
+    .day-type-badge { display: none; }
+    .exercises-grid { grid-template-columns: 1fr; }
+    .overview-stat { padding: 16px; }
+    .stat-val { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-tag">// 5-Day Program / Push · Pull · Legs</div>
+  <h1>PUSH<br><span>PULL</span><br>SPLIT</h1>
+  <div class="header-sub">Hypertrophy-focused — Chest · Biceps · Core Priority</div>
+  <div class="focus-tags">
+    <span class="focus-tag tag-chest">Chest Priority</span>
+    <span class="focus-tag tag-biceps">Biceps Priority</span>
+    <span class="focus-tag tag-core">Core Priority</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="schedule-grid">
+  <div class="day-tab active" onclick="showDay(0)">
+    <div class="day-num">01</div>
+    <div class="day-name">Push A</div>
+    <div class="day-type-badge push-badge">Push</div>
+  </div>
+  <div class="day-tab" onclick="showDay(1)">
+    <div class="day-num">02</div>
+    <div class="day-name">Pull A</div>
+    <div class="day-type-badge pull-badge">Pull</div>
+  </div>
+  <div class="day-tab" onclick="showDay(2)">
+    <div class="day-num">03</div>
+    <div class="day-name">Legs + Core</div>
+    <div class="day-type-badge legs-badge">Legs</div>
+  </div>
+  <div class="day-tab" onclick="showDay(3)">
+    <div class="day-num">04</div>
+    <div class="day-name">Push B</div>
+    <div class="day-type-badge push-badge">Push</div>
+  </div>
+  <div class="day-tab" onclick="showDay(4)">
+    <div class="day-num">05</div>
+    <div class="day-name">Pull B + Core</div>
+    <div class="day-type-badge pull-badge">Pull</div>
+  </div>
+</div>
+
+<!-- DAY 1: PUSH A -->
+<div class="main-content active" id="day-0">
+  <div class="day-header">
+    <div class="day-title-big" style="color:var(--push-color)">01</div>
+    <div>
+      <div class="day-meta-title">Push Day A — Heavy Chest</div>
+      <div class="day-meta-focus">// Primary: Chest · Secondary: Shoulders, Triceps</div>
+    </div>
+  </div>
+
+  <div class="section-label">Main Lifts — Chest Focus</div>
+  <div class="exercises-grid">
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Barbell Bench Press</div>
+      <div class="set-pill push-pill">4 × 5</div>
+      <div class="exercise-sets">4 sets × 5 reps</div>
+      <div class="exercise-note">Main strength lift — go heavy, 85–90% 1RM</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Incline Dumbbell Press</div>
+      <div class="set-pill push-pill">4 × 8–10</div>
+      <div class="exercise-sets">4 sets × 8–10 reps</div>
+      <div class="exercise-note">Upper chest emphasis — control the eccentric</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Cable Chest Fly</div>
+      <div class="set-pill push-pill">3 × 12–15</div>
+      <div class="exercise-sets">3 sets × 12–15 reps</div>
+      <div class="exercise-note">Stretch & peak contraction — feel each rep</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Chest Dips</div>
+      <div class="set-pill push-pill">3 × 10–12</div>
+      <div class="exercise-sets">3 sets × 10–12 reps</div>
+      <div class="exercise-note">Lean forward to shift load onto chest</div>
+    </div>
+  </div>
+
+  <div class="section-label">Shoulders & Triceps</div>
+  <div class="exercises-grid">
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Seated Dumbbell Shoulder Press</div>
+      <div class="set-pill push-pill">3 × 10</div>
+      <div class="exercise-sets">3 sets × 10 reps</div>
+      <div class="exercise-note">Keep core tight, avoid arching</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Lateral Raises</div>
+      <div class="set-pill push-pill">3 × 15</div>
+      <div class="exercise-sets">3 sets × 15 reps</div>
+      <div class="exercise-note">Slow and controlled — no swinging</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Overhead Tricep Extension</div>
+      <div class="set-pill push-pill">3 × 12</div>
+      <div class="exercise-sets">3 sets × 12 reps</div>
+      <div class="exercise-note">Long-head focus for full tricep development</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">// Day 1 Coach's Note</div>
+    <div class="tip-text">Start with a proper chest warm-up: 2 light sets of bench before your working sets. Focus on mind-muscle connection during flies — weight is secondary to stretch and contraction. Rest 2–3 min between compound sets, 60–90s on accessories.</div>
+  </div>
+</div>
+
+<!-- DAY 2: PULL A -->
+<div class="main-content" id="day-1">
+  <div class="day-header">
+    <div class="day-title-big" style="color:var(--pull-color)">02</div>
+    <div>
+      <div class="day-meta-title">Pull Day A — Heavy Back & Biceps</div>
+      <div class="day-meta-focus">// Primary: Back, Biceps · Secondary: Rear Delts</div>
+    </div>
+  </div>
+
+  <div class="section-label">Main Lifts — Back</div>
+  <div class="exercises-grid">
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Barbell Bent-Over Row</div>
+      <div class="set-pill pull-pill">4 × 6</div>
+      <div class="exercise-sets">4 sets × 6 reps</div>
+      <div class="exercise-note">Heavy compound — build that back thickness</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Weighted Pull-Ups</div>
+      <div class="set-pill pull-pill">4 × 6–8</div>
+      <div class="exercise-sets">4 sets × 6–8 reps</div>
+      <div class="exercise-note">Add weight if bodyweight is too easy</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Seated Cable Row (Wide Grip)</div>
+      <div class="set-pill pull-pill">3 × 10–12</div>
+      <div class="exercise-sets">3 sets × 10–12 reps</div>
+      <div class="exercise-note">Full stretch at the top of each rep</div>
+    </div>
+  </div>
+
+  <div class="section-label">Biceps Priority Block</div>
+  <div class="exercises-grid">
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Barbell Curl</div>
+      <div class="set-pill pull-pill">4 × 8–10</div>
+      <div class="exercise-sets">4 sets × 8–10 reps</div>
+      <div class="exercise-note">Main bicep mass builder — control the descent</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Incline Dumbbell Curl</div>
+      <div class="set-pill pull-pill">3 × 10–12</div>
+      <div class="exercise-sets">3 sets × 10–12 reps</div>
+      <div class="exercise-note">Maximum long-head stretch on the incline bench</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Hammer Curl</div>
+      <div class="set-pill pull-pill">3 × 12</div>
+      <div class="exercise-sets">3 sets × 12 reps</div>
+      <div class="exercise-note">Brachialis & brachioradialis — adds arm width</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Rear Delt Fly</div>
+      <div class="set-pill pull-pill">3 × 15</div>
+      <div class="exercise-sets">3 sets × 15 reps</div>
+      <div class="exercise-note">Face pulls or bent-over fly — shoulder health</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">// Day 2 Coach's Note</div>
+    <div class="tip-text">Don't rush the bicep work — keep strict form on curls. Partial reps and ego lifting here will stall your progress. For pull-ups, dead hang fully at the bottom to maximize lat stretch and development.</div>
+  </div>
+</div>
+
+<!-- DAY 3: LEGS + CORE -->
+<div class="main-content" id="day-2">
+  <div class="day-header">
+    <div class="day-title-big" style="color:var(--legs-color)">03</div>
+    <div>
+      <div class="day-meta-title">Legs + Core — Full Lower Day</div>
+      <div class="day-meta-focus">// Primary: Quads, Hamstrings, Core · Secondary: Glutes, Calves</div>
+    </div>
+  </div>
+
+  <div class="section-label">Legs — Compound Focus</div>
+  <div class="exercises-grid">
+    <div class="exercise-card legs-card">
+      <div class="exercise-name">Barbell Back Squat</div>
+      <div class="set-pill legs-pill">4 × 5–6</div>
+      <div class="exercise-sets">4 sets × 5–6 reps</div>
+      <div class="exercise-note">Go deep — full ROM for quad development</div>
+    </div>
+    <div class="exercise-card legs-card">
+      <div class="exercise-name">Romanian Deadlift</div>
+      <div class="set-pill legs-pill">3 × 8–10</div>
+      <div class="exercise-sets">3 sets × 8–10 reps</div>
+      <div class="exercise-note">Feel the hamstring stretch at the bottom</div>
+    </div>
+    <div class="exercise-card legs-card">
+      <div class="exercise-name">Leg Press</div>
+      <div class="set-pill legs-pill">3 × 12–15</div>
+      <div class="exercise-sets">3 sets × 12–15 reps</div>
+      <div class="exercise-note">High-foot placement for more hamstring & glute</div>
+    </div>
+    <div class="exercise-card legs-card">
+      <div class="exercise-name">Leg Curl Machine</div>
+      <div class="set-pill legs-pill">3 × 12</div>
+      <div class="exercise-sets">3 sets × 12 reps</div>
+      <div class="exercise-note">Slow eccentric for hamstring hypertrophy</div>
+    </div>
+    <div class="exercise-card legs-card">
+      <div class="exercise-name">Standing Calf Raise</div>
+      <div class="set-pill legs-pill">4 × 15–20</div>
+      <div class="exercise-sets">4 sets × 15–20 reps</div>
+      <div class="exercise-note">Pause at the top — full contraction</div>
+    </div>
+  </div>
+
+  <div class="section-label">Core — Heavy Block</div>
+  <div class="exercises-grid">
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Hanging Leg Raise</div>
+      <div class="set-pill core-pill">4 × 15</div>
+      <div class="exercise-sets">4 sets × 15 reps</div>
+      <div class="exercise-note">Lower ab emphasis — control the descent</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Ab Wheel Rollout</div>
+      <div class="set-pill core-pill">3 × 10–12</div>
+      <div class="exercise-sets">3 sets × 10–12 reps</div>
+      <div class="exercise-note">One of the best overall core exercises</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Cable Crunch (Kneeling)</div>
+      <div class="set-pill core-pill">3 × 15–20</div>
+      <div class="exercise-sets">3 sets × 15–20 reps</div>
+      <div class="exercise-note">Load the abs — this isn't a cardio movement</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Plank Hold</div>
+      <div class="set-pill core-pill">3 × 60s</div>
+      <div class="exercise-sets">3 sets × 60 seconds</div>
+      <div class="exercise-note">Squeeze glutes and abs — no sagging hips</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">// Day 3 Coach's Note</div>
+    <div class="tip-text">This is your heaviest day systemically — squat first while fresh. Core work at the end keeps your trunk stable for the main lifts. Don't skip calves; treat them like any other muscle group with full ROM and progressive overload.</div>
+  </div>
+</div>
+
+<!-- DAY 4: PUSH B -->
+<div class="main-content" id="day-3">
+  <div class="day-header">
+    <div class="day-title-big" style="color:var(--push-color)">04</div>
+    <div>
+      <div class="day-meta-title">Push Day B — Chest Volume & Detail</div>
+      <div class="day-meta-focus">// Primary: Chest (Upper & Inner) · Secondary: Shoulders, Triceps</div>
+    </div>
+  </div>
+
+  <div class="section-label">Chest — Volume & Variation</div>
+  <div class="exercises-grid">
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Incline Barbell Bench Press</div>
+      <div class="set-pill push-pill">4 × 6–8</div>
+      <div class="exercise-sets">4 sets × 6–8 reps</div>
+      <div class="exercise-note">Upper chest priority — 30–45° incline</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Flat Dumbbell Press</div>
+      <div class="set-pill push-pill">4 × 10–12</div>
+      <div class="exercise-sets">4 sets × 10–12 reps</div>
+      <div class="exercise-note">Greater ROM than barbell — touch DBs at the bottom</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Pec Deck / Machine Fly</div>
+      <div class="set-pill push-pill">3 × 15</div>
+      <div class="exercise-sets">3 sets × 15 reps</div>
+      <div class="exercise-note">Inner chest isolation — squeeze hard at the top</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Close Grip Push-Ups</div>
+      <div class="set-pill push-pill">3 × Max</div>
+      <div class="exercise-sets">3 sets × Max reps</div>
+      <div class="exercise-note">Finish the chest with a pump-focused burnout</div>
+    </div>
+  </div>
+
+  <div class="section-label">Shoulders & Triceps Volume</div>
+  <div class="exercises-grid">
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Arnold Press</div>
+      <div class="set-pill push-pill">3 × 10–12</div>
+      <div class="exercise-sets">3 sets × 10–12 reps</div>
+      <div class="exercise-note">Full rotational movement — all three delt heads</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Cable Lateral Raise</div>
+      <div class="set-pill push-pill">3 × 15–20</div>
+      <div class="exercise-sets">3 sets × 15–20 reps</div>
+      <div class="exercise-note">Constant tension advantage over dumbbells</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Rope Tricep Pushdown</div>
+      <div class="set-pill push-pill">3 × 12–15</div>
+      <div class="exercise-sets">3 sets × 12–15 reps</div>
+      <div class="exercise-note">Flare the handles out at the bottom for full squeeze</div>
+    </div>
+    <div class="exercise-card push-card">
+      <div class="exercise-name">Skull Crushers</div>
+      <div class="set-pill push-pill">3 × 10</div>
+      <div class="exercise-sets">3 sets × 10 reps</div>
+      <div class="exercise-note">Lower slowly — protect the elbows</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">// Day 4 Coach's Note</div>
+    <div class="tip-text">Day 4 is your volume and detail day for chest — less absolute weight, more total reps and time under tension. Focus on the stretch at the bottom of every press. The pec deck and cable fly here are not filler — they create the definition and separation you're after.</div>
+  </div>
+</div>
+
+<!-- DAY 5: PULL B + CORE -->
+<div class="main-content" id="day-4">
+  <div class="day-header">
+    <div class="day-title-big" style="color:var(--pull-color)">05</div>
+    <div>
+      <div class="day-meta-title">Pull Day B + Core — Bicep Volume & Abs</div>
+      <div class="day-meta-focus">// Primary: Biceps, Core · Secondary: Back Width, Rear Delts</div>
+    </div>
+  </div>
+
+  <div class="section-label">Back — Width Focus</div>
+  <div class="exercises-grid">
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Lat Pulldown (Wide Grip)</div>
+      <div class="set-pill pull-pill">4 × 10–12</div>
+      <div class="exercise-sets">4 sets × 10–12 reps</div>
+      <div class="exercise-note">Chest tall, pull to the top of your chest</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Single-Arm Dumbbell Row</div>
+      <div class="set-pill pull-pill">3 × 10/side</div>
+      <div class="exercise-sets">3 sets × 10 reps per side</div>
+      <div class="exercise-note">Drive the elbow back — not just lifting the weight</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Face Pulls</div>
+      <div class="set-pill pull-pill">3 × 20</div>
+      <div class="exercise-sets">3 sets × 20 reps</div>
+      <div class="exercise-note">Rear delt & rotator cuff health — non-negotiable</div>
+    </div>
+  </div>
+
+  <div class="section-label">Biceps — Volume Block</div>
+  <div class="exercises-grid">
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">EZ-Bar Preacher Curl</div>
+      <div class="set-pill pull-pill">4 × 10–12</div>
+      <div class="exercise-sets">4 sets × 10–12 reps</div>
+      <div class="exercise-note">No cheating possible — pure bicep isolation</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Concentration Curl</div>
+      <div class="set-pill pull-pill">3 × 12–15</div>
+      <div class="exercise-sets">3 sets × 12–15 reps per arm</div>
+      <div class="exercise-note">Peak contraction focus — squeeze at the top</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">High Pulley Cable Curl</div>
+      <div class="set-pill pull-pill">3 × 15</div>
+      <div class="exercise-sets">3 sets × 15 reps</div>
+      <div class="exercise-note">Arms up like a double bicep pose — stretch at bottom</div>
+    </div>
+    <div class="exercise-card pull-card">
+      <div class="exercise-name">Cross-Body Hammer Curl</div>
+      <div class="set-pill pull-pill">2 × 15</div>
+      <div class="exercise-sets">2 sets × 15 reps</div>
+      <div class="exercise-note">Burnout finisher — alternate arms</div>
+    </div>
+  </div>
+
+  <div class="section-label">Core — Finisher Block</div>
+  <div class="exercises-grid">
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Cable Woodchop (High to Low)</div>
+      <div class="set-pill core-pill">3 × 12/side</div>
+      <div class="exercise-sets">3 sets × 12 reps per side</div>
+      <div class="exercise-note">Rotational core strength and oblique definition</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Decline Sit-Up</div>
+      <div class="set-pill core-pill">3 × 15–20</div>
+      <div class="exercise-sets">3 sets × 15–20 reps</div>
+      <div class="exercise-note">Add a plate to progress over time</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Weighted Russian Twist</div>
+      <div class="set-pill core-pill">3 × 20</div>
+      <div class="exercise-sets">3 sets × 20 reps (10 each side)</div>
+      <div class="exercise-note">Hold a plate or medicine ball — feel the obliques</div>
+    </div>
+    <div class="exercise-card core-card">
+      <div class="exercise-name">Hollow Body Hold</div>
+      <div class="set-pill core-pill">3 × 30s</div>
+      <div class="exercise-sets">3 sets × 30 seconds</div>
+      <div class="exercise-note">Lower back pressed flat — deep core activation</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">// Day 5 Coach's Note</div>
+    <div class="tip-text">This is your highest bicep volume day — take it seriously. The high-pulley cable curl with arms raised is one of the best exercises for the long head stretch; it's underused and incredibly effective. End with core and leave the gym empty — you've earned the weekend rest.</div>
+  </div>
+</div>
+
+<!-- FOOTER STATS -->
+<div class="overview">
+  <div class="overview-stat">
+    <div class="stat-val">5</div>
+    <div class="stat-label">Training Days</div>
+  </div>
+  <div class="overview-stat">
+    <div class="stat-val">32+</div>
+    <div class="stat-label">Total Working Sets</div>
+  </div>
+  <div class="overview-stat">
+    <div class="stat-val">2×</div>
+    <div class="stat-label">Chest & Bicep Frequency</div>
+  </div>
+</div>
+
+<script>
+  function showDay(index) {
+    document.querySelectorAll('.day-tab').forEach((t, i) => t.classList.toggle('active', i === index));
+    document.querySelectorAll('.main-content').forEach((c, i) => c.classList.toggle('active', i === index));
+  }
+</script>
+
+</body>
+</html>
